@@ -54,3 +54,10 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 - **Falha do recebedor na sincronização:** a consulta de pedidos responde 502 (o erro aparece no aviso da tela), em vez de esconder a falha.
 - **Descrição enviada ao recebedor:** `Pedido {id} - {produto}`.
 - **CSS:** regra `[hidden] { display: none !important; }` no `app.css`, porque `button`/`.botao` com `display: inline-block` anulavam o atributo `hidden`.
+
+## Fase 6: telas administrativas
+
+- **Auxiliares de tela:** `admin.js` (cópia idêntica nos três serviços) contém só funções pequenas de apoio (abas, aviso, ler/preencher formulário, salvar/excluir). Cada aba é escrita explicitamente no HTML da tela, sem componente genérico de CRUD. As abas de cadastro dos PSPs (Clientes, Contas, Chaves Pix) estão em `cadastro.js`, idêntico no recebedor e no pagador.
+- **Rota `/admin`:** cada serviço serve `paginas/admin.html` por um controlador, como a página de pagamento.
+- **DICT na tela do BancoCentral:** somente leitura. As chaves são registradas e removidas pelos PSPs (Figura 2), então a tela do operador não cria nem exclui chaves.
+- **Edição de chave Pix na tela:** os campos conta, tipo e valor ficam bloqueados; só "Ativa" pode ser alterado (mesma regra da API).

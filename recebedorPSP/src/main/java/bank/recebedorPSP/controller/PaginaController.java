@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Página de pagamento (simula o app do banco do consumidor após ler o QR Code).
- * O endereço público do pagadorPSP é injetado pelo servidor, nunca fixo no HTML.
+ * Páginas HTML do recebedorPSP: administração e página de pagamento (simula o app
+ * do banco do consumidor após ler o QR Code). O endereço público do pagadorPSP é
+ * injetado pelo servidor, nunca fixo no HTML.
  */
 @RestController
 public class PaginaController {
@@ -21,6 +22,11 @@ public class PaginaController {
 
     public PaginaController(@Value("${tccbank.pagador-public-url}") String pagadorPublicUrl) {
         this.pagadorPublicUrl = pagadorPublicUrl;
+    }
+
+    @GetMapping(value = "/admin", produces = MediaType.TEXT_HTML_VALUE)
+    public String admin() throws IOException {
+        return new ClassPathResource("paginas/admin.html").getContentAsString(StandardCharsets.UTF_8);
     }
 
     @GetMapping(value = "/pay/{txid}", produces = MediaType.TEXT_HTML_VALUE)
