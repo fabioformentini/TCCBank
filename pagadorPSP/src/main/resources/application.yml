@@ -15,3 +15,6 @@ spring:
 
 tccbank:
   cors-origins: ${CORS_ORIGINS:http://localhost:8080,http://localhost:3000}
+  central-baseurl: ${CENTRAL_BASEURL:http://banco-central:8095}
+  psp-ispb: ${PSP_ISPB:22222222}
+  seed-demo: ${SEED_DEMO:true}

@@ -52,6 +52,9 @@ services:
     build: ./recebedorPSP
     environment:
       DB_URL: jdbc:postgresql://postgres-recebedor:5432/recebedor_db
+      CENTRAL_BASEURL: http://banco-central:8095
+      PSP_ISPB: "11111111"
+      SEED_DEMO: "true"
       CORS_ORIGINS: http://localhost:8080,http://localhost:3000
     ports:
       - "8080:8080"
@@ -69,6 +72,9 @@ services:
     build: ./pagadorPSP
     environment:
       DB_URL: jdbc:postgresql://postgres-pagador:5432/pagador_db
+      CENTRAL_BASEURL: http://banco-central:8095
+      PSP_ISPB: "22222222"
+      SEED_DEMO: "true"
       CORS_ORIGINS: http://localhost:8080,http://localhost:3000
     ports:
       - "8090:8090"
@@ -86,6 +92,7 @@ services:
     build: ./BancoCentral
     environment:
       DB_URL: jdbc:postgresql://postgres-central:5432/central_db
+      SEED_DEMO: "true"
     ports:
       - "8095:8095"
     depends_on:

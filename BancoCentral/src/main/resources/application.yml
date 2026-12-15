@@ -13,3 +13,6 @@ spring:
       ddl-auto: update
     open-in-view: false
 
+
+tccbank:
+  seed-demo: ${SEED_DEMO:true}
