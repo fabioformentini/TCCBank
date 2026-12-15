@@ -1,0 +1,15 @@
+server:
+  port: 3000
+
+spring:
+  application:
+    name: lojaDemo
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:/data/loja}
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+

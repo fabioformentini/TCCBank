@@ -1,0 +1,15 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: BancoCentral
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres-central:5432/central_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+

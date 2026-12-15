@@ -1,0 +1,123 @@
+services:
+
+  postgres-recebedor:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: recebedor_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - recebedor-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recebedor_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-pagador:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pagador_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5442:5432"
+    volumes:
+      - pagador-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pagador_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-central:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: central_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5452:5432"
+    volumes:
+      - central-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d central_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  recebedor-psp:
+    build: ./recebedorPSP
+    environment:
+      DB_URL: jdbc:postgresql://postgres-recebedor:5432/recebedor_db
+      CORS_ORIGINS: http://localhost:8080,http://localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres-recebedor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  pagador-psp:
+    build: ./pagadorPSP
+    environment:
+      DB_URL: jdbc:postgresql://postgres-pagador:5432/pagador_db
+      CORS_ORIGINS: http://localhost:8080,http://localhost:3000
+    ports:
+      - "8090:8090"
+    depends_on:
+      postgres-pagador:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8090/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  banco-central:
+    build: ./BancoCentral
+    environment:
+      DB_URL: jdbc:postgresql://postgres-central:5432/central_db
+    ports:
+      - "8095:8095"
+    depends_on:
+      postgres-central:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8095/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  loja-demo:
+    build: ./lojaDemo
+    environment:
+      DB_URL: jdbc:h2:file:/data/loja
+    ports:
+      - "3000:3000"
+    volumes:
+      - loja-data:/data
+    depends_on:
+      recebedor-psp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  recebedor-data:
+  pagador-data:
+  central-data:
+  loja-data:

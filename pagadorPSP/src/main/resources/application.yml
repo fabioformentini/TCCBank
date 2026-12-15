@@ -1,0 +1,17 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: pagadorPSP
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres-pagador:5432/pagador_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+tccbank:
+  cors-origins: ${CORS_ORIGINS:http://localhost:8080,http://localhost:3000}

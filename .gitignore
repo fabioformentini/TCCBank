@@ -1,0 +1,14 @@
+# Configuração local do Claude Code
+.claude/settings.local.json
+
+# Instruções e especificação (não versionadas)
+CLAUDE.md
+SPEC.md
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Build
+target/
