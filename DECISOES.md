@@ -61,3 +61,8 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 - **Rota `/admin`:** cada serviço serve `paginas/admin.html` por um controlador, como a página de pagamento.
 - **DICT na tela do BancoCentral:** somente leitura. As chaves são registradas e removidas pelos PSPs (Figura 2), então a tela do operador não cria nem exclui chaves.
 - **Edição de chave Pix na tela:** os campos conta, tipo e valor ficam bloqueados; só "Ativa" pode ser alterado (mesma regra da API).
+
+## Fase 7: mensagens, auditoria, retentativa e README
+
+- **Cobertura de MensagemSPI:** recebedor grava COBRANCA, WEBHOOK, REJEICAO (expiração) e DICT; pagador grava PAGAMENTO, REJEICAO e DICT; BancoCentral grava COBRANCA (criação da transação), LIQUIDACAO, REJEICAO e WEBHOOK. Recusas locais que não chegam a ser enviadas a outro participante (ex.: saldo insuficiente) geram só auditoria.
+- **Falha definitiva do webhook:** depois das 3 tentativas, o BancoCentral grava MensagemSPI WEBHOOK com status REJEITADA e o evento `WEBHOOK_FALHOU` na auditoria. A cobrança continua PENDENTE no recebedor (divergência de estado entre participantes, visível nas telas, como descrito no artigo), e a tarefa de expiração não a expira, porque o BancoCentral informa que a transação já foi liquidada.
