@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import bank.recebedorPSP.dto.ChaveDICTRequest;
+import bank.recebedorPSP.dto.RejeicaoBCRequest;
 import bank.recebedorPSP.dto.TransacaoBCRequest;
 import lombok.extern.slf4j.Slf4j;
 
@@ -62,6 +63,18 @@ public class BancoCentralClient {
         log.info("[SPI] {} -> BancoCentral POST /transacoes txid={}", ORIGEM, transacao.txid());
         try {
             restClient.post().uri("/transacoes").body(transacao).retrieve().toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            throw repassarErro(e);
+        } catch (RestClientException e) {
+            throw falhaDeComunicacao(e);
+        }
+    }
+
+    /** Rejeição (Figura 4) ou aviso de expiração da cobrança. */
+    public void rejeitarPagamento(RejeicaoBCRequest rejeicao) {
+        log.info("[SPI] {} -> BancoCentral POST /rejeitar-pagamento txid={} motivo={}", ORIGEM, rejeicao.txid(), rejeicao.motivo());
+        try {
+            restClient.post().uri("/rejeitar-pagamento").body(rejeicao).retrieve().toBodilessEntity();
         } catch (RestClientResponseException e) {
             throw repassarErro(e);
         } catch (RestClientException e) {

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import bank.BancoCentral.dto.CriarTransacaoRequest;
 import bank.BancoCentral.dto.ProcessarPagamentoRequest;
+import bank.BancoCentral.dto.RejeitarPagamentoRequest;
 import bank.BancoCentral.dto.TransacaoResponse;
 import bank.BancoCentral.model.TransacaoLiquidacao;
 import bank.BancoCentral.service.LiquidacaoService;
@@ -52,5 +53,18 @@ public class LiquidacaoController {
         TransacaoLiquidacao liquidada = liquidacaoService.processarPagamento(ordem);
         webhookNotificador.notificar(liquidada, "REALIZADO");
         return Map.of("txid", liquidada.getTxid(), "status", "PROCESSADA");
+    }
+
+    /**
+     * Rejeição pelo pagador ou expiração. Na rejeição pelo pagador o recebedorPSP é
+     * avisado por webhook assíncrono; na expiração não, pois foi ele quem avisou.
+     */
+    @PostMapping("/rejeitar-pagamento")
+    public Map<String, String> rejeitarPagamento(@Valid @RequestBody RejeitarPagamentoRequest pedido) {
+        TransacaoLiquidacao rejeitada = liquidacaoService.rejeitarPagamento(pedido);
+        if (!"EXPIRADA".equals(pedido.motivo())) {
+            webhookNotificador.notificar(rejeitada, "REJEITADA");
+        }
+        return Map.of("txid", rejeitada.getTxid(), "status", "REJEITADA");
     }
 }

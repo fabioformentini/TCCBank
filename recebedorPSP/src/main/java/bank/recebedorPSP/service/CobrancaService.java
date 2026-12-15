@@ -42,11 +42,13 @@ public class CobrancaService {
     private final BancoCentralClient bancoCentralClient;
     private final MensagemService mensagemService;
     private final AuditoriaService auditoriaService;
+    private final ExpiracaoService expiracaoService;
     private final String publicBaseUrl;
     private final int expiracaoPadraoSegundos;
 
     public CobrancaService(CobrancaPixRepository cobrancaPixRepository, ChavePixRepository chavePixRepository,
             BancoCentralClient bancoCentralClient, MensagemService mensagemService, AuditoriaService auditoriaService,
+            ExpiracaoService expiracaoService,
             @Value("${tccbank.public-base-url}") String publicBaseUrl,
             @Value("${tccbank.cobranca-expiracao-padrao-s}") int expiracaoPadraoSegundos) {
         this.cobrancaPixRepository = cobrancaPixRepository;
@@ -54,6 +56,7 @@ public class CobrancaService {
         this.bancoCentralClient = bancoCentralClient;
         this.mensagemService = mensagemService;
         this.auditoriaService = auditoriaService;
+        this.expiracaoService = expiracaoService;
         this.publicBaseUrl = publicBaseUrl;
         this.expiracaoPadraoSegundos = expiracaoPadraoSegundos;
     }
@@ -107,8 +110,14 @@ public class CobrancaService {
         return cobrancaPixRepository.findAllByOrderByDataCriacaoDesc().stream().map(this::paraResposta).toList();
     }
 
+    /** Antes de responder, se a cobrança está PENDENTE e vencida, marca EXPIRADA. */
     public CobrancaResponse consultar(String txid) {
-        return paraResposta(buscar(txid));
+        CobrancaPix cobranca = buscar(txid);
+        if (expiracaoService.estaVencida(cobranca)) {
+            expiracaoService.expirar(txid);
+            cobranca = buscar(txid);
+        }
+        return paraResposta(cobranca);
     }
 
     /** PNG 300x300 cujo conteúdo é a URL absoluta da página de pagamento. */

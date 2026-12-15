@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import bank.pagadorPSP.dto.PagarRequest;
+import bank.pagadorPSP.dto.RejeitarRequest;
 import bank.pagadorPSP.model.Pagamento;
 import bank.pagadorPSP.service.PagamentoService;
 import jakarta.validation.Valid;
@@ -23,6 +24,11 @@ public class PagamentoController {
     @PostMapping("/pagar")
     public Map<String, String> pagar(@Valid @RequestBody PagarRequest pedido) {
         return pagamentoService.pagar(pedido);
+    }
+
+    @PostMapping("/rejeitar")
+    public Map<String, String> rejeitar(@Valid @RequestBody RejeitarRequest pedido) {
+        return pagamentoService.rejeitar(pedido);
     }
 
     @GetMapping("/pagamentos")

@@ -38,3 +38,10 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 - **Mensagem da criação da transação no BancoCentral:** registrada com o tipo COBRANCA.
 - **Ordem da listagem de pagamentos:** a entidade Pagamento (Figura 5) não tem data; a listagem inverte a ordem de inserção para mostrar os mais recentes primeiro.
 - **Retentativa do webhook (P1):** implementada já nesta fase, por ser pequena: até 3 tentativas com 2 s de intervalo; cada resultado gera MensagemSPI WEBHOOK (PROCESSADA ou REJEITADA) e auditoria.
+
+## Fase 4: rejeição, expiração e erros
+
+- **Expiração coordenada com o BancoCentral:** o recebedor avisa o BancoCentral (`POST /rejeitar-pagamento`, motivo EXPIRADA) **antes** de marcar a cobrança como EXPIRADA. Se o BancoCentral responder 409 (a transação já foi liquidada ou recusada), a cobrança continua PENDENTE e o webhook decide o estado final; isso evita marcar como expirada uma cobrança que foi paga segundos antes do vencimento. Se o BancoCentral estiver fora do ar ou não tiver a transação, a cobrança expira localmente mesmo assim (o fato fica no log e numa MensagemSPI REJEITADA).
+- **Mesma rotina nos dois caminhos:** o scheduler (a cada 10 s) e a consulta `GET /cobrancas/{txid}` usam o mesmo método `ExpiracaoService.expirar`.
+- **Corpo de `POST /rejeitar`:** `{txid}` obrigatório; `contaId` e `chaveDestino` opcionais. O Pagamento REJEITADA é gravado depois que o BancoCentral aceita a rejeição.
+- **Pagamento de cobrança vencida ainda não expirada:** a validação do txid pelo BancoCentral consulta o recebedor, que expira a cobrança nessa consulta; o BancoCentral recebe EXPIRADA, marca a transação REJEITADA e responde 409, e o pagador grava o Pagamento como REJEITADA sem debitar a conta.

@@ -13,6 +13,8 @@ import org.springframework.web.server.ResponseStatusException;
 import bank.pagadorPSP.client.BancoCentralClient;
 import bank.pagadorPSP.dto.PagarRequest;
 import bank.pagadorPSP.dto.ProcessarPagamentoRequest;
+import bank.pagadorPSP.dto.RejeicaoBCRequest;
+import bank.pagadorPSP.dto.RejeitarRequest;
 import bank.pagadorPSP.dto.TransacaoBCResponse;
 import bank.pagadorPSP.model.Conta;
 import bank.pagadorPSP.model.MensagemTipo;
@@ -90,6 +92,30 @@ public class PagamentoService {
                 "txid", transacao.txid(),
                 "status", "PROCESSADA",
                 "mensagem", "Pagamento enviado. Aguardando confirmação.");
+    }
+
+    /** Rejeição do pagamento pelo consumidor (Figura 4). */
+    public Map<String, String> rejeitar(RejeitarRequest pedido) {
+        Conta conta = pedido.contaId() != null ? contaService.buscar(pedido.contaId()) : null;
+
+        // 1. Dados da transação (404 se não existe, 409 se não está pendente)
+        TransacaoBCResponse transacao = consultarTransacaoPendente(pedido.txid());
+
+        // 2. Avisa o BancoCentral, que notifica o recebedor por webhook
+        RejeicaoBCRequest rejeicao = new RejeicaoBCRequest(transacao.txid(), pspIspb, "RECUSADA_PELO_PAGADOR");
+        try {
+            bancoCentralClient.rejeitarPagamento(rejeicao);
+        } catch (ResponseStatusException e) {
+            mensagemService.registrar(MensagemTipo.REJEICAO, rejeicao, StatusSPI.REJEITADA, null);
+            throw e;
+        }
+
+        // 3. Registra o pagamento recusado
+        Pagamento pagamento = salvar(transacao, pedido.chaveDestino(), conta, StatusPix.REJEITADA);
+        mensagemService.registrar(MensagemTipo.REJEICAO, rejeicao, StatusSPI.PROCESSADA, pagamento.getId());
+        auditoriaService.registrar("PAGAMENTO_RECUSADO_PELO_PAGADOR", "txid " + transacao.txid(), pagamento.getId());
+
+        return Map.of("txid", transacao.txid(), "status", "REJEITADA");
     }
 
     public List<Pagamento> listar() {

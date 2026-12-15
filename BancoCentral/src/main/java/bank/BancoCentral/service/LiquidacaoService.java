@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import bank.BancoCentral.client.RecebedorClient;
 import bank.BancoCentral.dto.CriarTransacaoRequest;
 import bank.BancoCentral.dto.ProcessarPagamentoRequest;
+import bank.BancoCentral.dto.RejeitarPagamentoRequest;
 import bank.BancoCentral.dto.TransacaoResponse;
 import bank.BancoCentral.model.ChaveDICT;
 import bank.BancoCentral.model.MensagemTipo;
@@ -106,8 +107,20 @@ public class LiquidacaoService {
         return liquidada;
     }
 
+    /** Rejeição pelo pagador (Figura 4) ou cancelamento por expiração da cobrança. */
+    public TransacaoLiquidacao rejeitarPagamento(RejeitarPagamentoRequest pedido) {
+        log.info("[SPI] {} -> BancoCentral POST /rejeitar-pagamento txid={} motivo={}",
+                "EXPIRADA".equals(pedido.motivo()) ? "recebedorPSP" : "pagadorPSP", pedido.txid(), pedido.motivo());
+        exigirPendente(buscar(pedido.txid()));
+        TransacaoLiquidacao rejeitada = marcarRejeitada(pedido.txid(), pedido);
+        if (rejeitada == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A transação " + pedido.txid() + " não está mais pendente");
+        }
+        return rejeitada;
+    }
+
     /** Marca a transação como REJEITADA, se ainda estiver PENDENTE. Devolve a transação ou null se já não estava pendente. */
-    TransacaoLiquidacao marcarRejeitada(String txid, Object payload) {
+    private TransacaoLiquidacao marcarRejeitada(String txid, Object payload) {
         TransacaoLiquidacao rejeitada = transactionTemplate.execute(status -> {
             TransacaoLiquidacao t = transacaoLiquidacaoRepository.findByTxidParaAtualizar(txid).orElseThrow();
             if (t.getStatus() != StatusSPI.PENDENTE) {
