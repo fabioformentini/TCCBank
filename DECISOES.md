@@ -66,3 +66,9 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 
 - **Cobertura de MensagemSPI:** recebedor grava COBRANCA, WEBHOOK, REJEICAO (expiração) e DICT; pagador grava PAGAMENTO, REJEICAO e DICT; BancoCentral grava COBRANCA (criação da transação), LIQUIDACAO, REJEICAO e WEBHOOK. Recusas locais que não chegam a ser enviadas a outro participante (ex.: saldo insuficiente) geram só auditoria.
 - **Falha definitiva do webhook:** depois das 3 tentativas, o BancoCentral grava MensagemSPI WEBHOOK com status REJEITADA e o evento `WEBHOOK_FALHOU` na auditoria. A cobrança continua PENDENTE no recebedor (divergência de estado entre participantes, visível nas telas, como descrito no artigo), e a tarefa de expiração não a expira, porque o BancoCentral informa que a transação já foi liquidada.
+
+## Fase 8: demonstração no celular
+
+- **Sobrescrita por `.env`:** no `docker-compose.yml`, as variáveis da tabela da seção 9 da especificação usam `${VARIAVEL:-padrão}`, para que a demonstração no celular só exija um arquivo `.env` (não versionado), sem editar o compose. `PSP_ISPB` e `DB_URL` continuam fixos por serviço.
+- **Duas opções documentadas:** mesma rede Wi-Fi (IP do computador, sem internet, mais simples) e túnel ngrok (para redes que isolam os aparelhos). A opção da rede local foi verificada abrindo a página pelo IP e pagando com origem cruzada. O túnel ngrok **não** foi testado, por exigir conta no serviço.
+- **Cabeçalho `ngrok-skip-browser-warning`:** enviado por `api()` em todas as chamadas JSON das telas. Sem ele, o ngrok gratuito devolve uma página HTML de aviso às chamadas `fetch` da página de pagamento ao pagador. Fora do ngrok, o cabeçalho é ignorado.

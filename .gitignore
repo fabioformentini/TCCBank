@@ -12,3 +12,6 @@ SPEC.md
 
 # Build
 target/
+
+# Configuração local do Compose (endereços de túnel, IP da rede)
+.env

@@ -19,6 +19,7 @@ O simulador **não** implementa os mecanismos de segurança do arranjo oficial (
 9. [Exemplos com curl](#9-exemplos-com-curl)
 10. [Roteiro de teste manual](#10-roteiro-de-teste-manual)
 11. [Variáveis de ambiente](#11-variáveis-de-ambiente)
+12. [Demonstração no celular e túnel público](#12-demonstração-no-celular-e-túnel-público)
 
 ## 1. Visão geral e arquitetura
 
@@ -352,3 +353,50 @@ Nenhum endereço de outro serviço é fixo no código. O navegador acessa os ser
 | `CORS_ORIGINS` | recebedor, pagador | `http://localhost:8080,http://localhost:3000` |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | todos | bancos do Compose (`postgres`/`postgres`) |
 | `TZ` | todos | `America/Sao_Paulo` |
+
+## 12. Demonstração no celular e túnel público
+
+Por padrão, a página de pagamento e o QR Code apontam para `localhost`, que só funciona no próprio computador. Para ler o QR Code com o celular, o celular precisa alcançar o **recebedorPSP** (página de pagamento) e o **pagadorPSP** (o navegador do celular chama `/contas` e `/pagar` diretamente). Basta trocar três variáveis num arquivo `.env` na raiz do projeto, ao lado do `docker-compose.yml`. O Compose lê esse arquivo sozinho, e o `.env` não é versionado.
+
+### Opção A: celular na mesma rede Wi-Fi (sem internet)
+
+1. Descubra o IP do computador na rede (Linux: `hostname -I`; Windows: `ipconfig`), por exemplo `192.168.0.10`.
+2. Crie o `.env`:
+
+   ```
+   PUBLIC_BASE_URL=http://192.168.0.10:8080
+   PAGADOR_PUBLIC_URL=http://192.168.0.10:8090
+   CORS_ORIGINS=http://192.168.0.10:8080,http://localhost:8080,http://localhost:3000
+   ```
+
+3. Recrie os contêineres com `docker compose up -d`. Se o firewall bloquear as portas 8080 e 8090, libere-as.
+4. Compre na loja pelo computador (http://localhost:3000) e leia o QR Code do checkout com a câmera do celular. O QR leva a `http://192.168.0.10:8080/pay/{txid}`. Pague pelo celular e veja o checkout no computador mudar para "Pedido confirmado".
+
+### Opção B: túnel público com ngrok
+
+Para redes que isolam os aparelhos (comum em Wi-Fi institucional), exponha o recebedor e o pagador por túneis HTTP públicos. Com o [ngrok](https://ngrok.com) instalado e autenticado, crie um arquivo `ngrok.yml` (fora do repositório):
+
+```yaml
+version: "2"
+tunnels:
+  recebedor:
+    proto: http
+    addr: 8080
+  pagador:
+    proto: http
+    addr: 8090
+```
+
+Rode `ngrok start --all --config ~/.config/ngrok/ngrok.yml --config ngrok.yml`. Anote os dois endereços `https://...ngrok-free.app` e preencha o `.env`:
+
+```
+PUBLIC_BASE_URL=https://<endereco-do-recebedor>.ngrok-free.app
+PAGADOR_PUBLIC_URL=https://<endereco-do-pagador>.ngrok-free.app
+CORS_ORIGINS=https://<endereco-do-recebedor>.ngrok-free.app,http://localhost:8080,http://localhost:3000
+```
+
+Depois, `docker compose up -d`. Na primeira visita pelo celular, o ngrok pode mostrar uma página de aviso: toque em **Visit Site**. As chamadas da página ao pagador já enviam o cabeçalho `ngrok-skip-browser-warning`, para que o aviso não atrapalhe.
+
+### Expor o BancoCentral
+
+Os PSPs encontram o BancoCentral pela variável `CENTRAL_BASEURL`. Para que PSPs rodando em outra máquina (por exemplo, um PSP escrito pelos alunos) usem o mesmo operador, exponha a porta 8095 com `ngrok http 8095` e configure, nesses PSPs, `CENTRAL_BASEURL=https://<endereco-do-bancocentral>.ngrok-free.app`. Para que o webhook chegue, o BancoCentral também precisa alcançar o recebedor: ajuste `RECEBEDOR_BASEURL` se o recebedor não estiver no mesmo Compose.

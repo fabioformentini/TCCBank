@@ -2,7 +2,8 @@
 
 /** Faz uma requisição JSON. Em erro, lança Error com a mensagem {"erro": "..."} da API. */
 async function api(url, opcoes = {}) {
-    const config = { method: opcoes.method || 'GET', headers: {} };
+    // O cabeçalho evita a página de aviso do ngrok na demonstração pelo celular (seção 12 do README).
+    const config = { method: opcoes.method || 'GET', headers: { 'ngrok-skip-browser-warning': 'true' } };
     if (opcoes.body !== undefined) {
         config.headers['Content-Type'] = 'application/json';
         config.body = JSON.stringify(opcoes.body);

@@ -1,3 +1,5 @@
+# Os valores entre ${...} podem ser trocados num arquivo .env ao lado deste
+# (ex.: para a demonstração no celular; veja a seção 12 do README).
 services:
 
   postgres-recebedor:
@@ -52,14 +54,14 @@ services:
     build: ./recebedorPSP
     environment:
       DB_URL: jdbc:postgresql://postgres-recebedor:5432/recebedor_db
-      CENTRAL_BASEURL: http://banco-central:8095
+      CENTRAL_BASEURL: "${CENTRAL_BASEURL:-http://banco-central:8095}"
       PSP_ISPB: "11111111"
-      SEED_DEMO: "true"
-      PUBLIC_BASE_URL: http://localhost:8080
-      PAGADOR_PUBLIC_URL: http://localhost:8090
-      COBRANCA_EXPIRACAO_PADRAO_S: "300"
+      SEED_DEMO: "${SEED_DEMO:-true}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost:8080}"
+      PAGADOR_PUBLIC_URL: "${PAGADOR_PUBLIC_URL:-http://localhost:8090}"
+      COBRANCA_EXPIRACAO_PADRAO_S: "${COBRANCA_EXPIRACAO_PADRAO_S:-300}"
       TZ: America/Sao_Paulo
-      CORS_ORIGINS: http://localhost:8080,http://localhost:3000
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8080,http://localhost:3000}"
     ports:
       - "8080:8080"
     depends_on:
@@ -76,11 +78,11 @@ services:
     build: ./pagadorPSP
     environment:
       DB_URL: jdbc:postgresql://postgres-pagador:5432/pagador_db
-      CENTRAL_BASEURL: http://banco-central:8095
+      CENTRAL_BASEURL: "${CENTRAL_BASEURL:-http://banco-central:8095}"
       PSP_ISPB: "22222222"
-      SEED_DEMO: "true"
+      SEED_DEMO: "${SEED_DEMO:-true}"
       TZ: America/Sao_Paulo
-      CORS_ORIGINS: http://localhost:8080,http://localhost:3000
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8080,http://localhost:3000}"
     ports:
       - "8090:8090"
     depends_on:
@@ -97,9 +99,9 @@ services:
     build: ./BancoCentral
     environment:
       DB_URL: jdbc:postgresql://postgres-central:5432/central_db
-      SEED_DEMO: "true"
+      SEED_DEMO: "${SEED_DEMO:-true}"
       RECEBEDOR_BASEURL: http://recebedor-psp:8080
-      WEBHOOK_DELAY_MS: "1500"
+      WEBHOOK_DELAY_MS: "${WEBHOOK_DELAY_MS:-1500}"
       TZ: America/Sao_Paulo
     ports:
       - "8095:8095"
@@ -118,9 +120,9 @@ services:
     environment:
       DB_URL: jdbc:h2:file:/data/loja
       RECEBEDOR_BASEURL: http://recebedor-psp:8080
-      RECEBEDOR_PUBLIC_URL: http://localhost:8080
-      LOJA_CHAVE_PIX: loja@tccbank.dev
-      LOJA_EXPIRACAO_S: "120"
+      RECEBEDOR_PUBLIC_URL: "${RECEBEDOR_PUBLIC_URL:-http://localhost:8080}"
+      LOJA_CHAVE_PIX: "${LOJA_CHAVE_PIX:-loja@tccbank.dev}"
+      LOJA_EXPIRACAO_S: "${LOJA_EXPIRACAO_S:-120}"
       TZ: America/Sao_Paulo
     ports:
       - "3000:3000"
