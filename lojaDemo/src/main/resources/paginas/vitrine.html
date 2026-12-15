@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loja Demo - TCCBank</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        .vitrine { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+        .produto { text-align: center; }
+        .produto .imagem { font-size: 72px; line-height: 1.2; }
+        .produto .preco { font-size: 22px; font-weight: 700; margin: 8px 0 16px; }
+    </style>
+</head>
+<body>
+<header class="topo loja">
+    <div class="conteudo"><strong>Loja Demo</strong><span>e-commerce de demonstração</span><a href="/admin">Admin da loja</a></div>
+</header>
+
+<main class="conteudo">
+    <div id="aviso" class="aviso oculto"></div>
+    <h2>Produtos</h2>
+    <div class="vitrine" id="vitrine"></div>
+</main>
+
+<script>window.PRODUTOS = __PRODUTOS__;</script>
+<script src="/js/app.js"></script>
+<script>
+    const aviso = document.getElementById('aviso');
+
+    document.getElementById('vitrine').innerHTML = window.PRODUTOS.map(p =>
+        '<div class="cartao produto">'
+        + '<div class="imagem">' + esc(p.imagem) + '</div>'
+        + '<h3>' + esc(p.nome) + '</h3>'
+        + '<div class="preco">' + moeda(p.preco) + '</div>'
+        + '<button class="primario" data-produto="' + p.id + '">Comprar</button>'
+        + '</div>').join('');
+
+    document.querySelectorAll('[data-produto]').forEach(botao => botao.addEventListener('click', async () => {
+        botao.disabled = true;
+        try {
+            const pedido = await api('/api/pedidos', { method: 'POST', body: { produtoId: Number(botao.dataset.produto) } });
+            location.href = '/checkout/' + pedido.id;
+        } catch (e) {
+            mostrarAviso(aviso, 'erro', e.message);
+            botao.disabled = false;
+        }
+    }));
+</script>
+</body>
+</html>

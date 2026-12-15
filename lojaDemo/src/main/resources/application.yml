@@ -13,3 +13,9 @@ spring:
       ddl-auto: update
     open-in-view: false
 
+
+tccbank:
+  recebedor-baseurl: ${RECEBEDOR_BASEURL:http://recebedor-psp:8080}
+  recebedor-public-url: ${RECEBEDOR_PUBLIC_URL:http://localhost:8080}
+  loja-chave-pix: ${LOJA_CHAVE_PIX:loja@tccbank.dev}
+  loja-expiracao-s: ${LOJA_EXPIRACAO_S:120}

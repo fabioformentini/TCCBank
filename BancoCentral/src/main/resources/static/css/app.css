@@ -16,6 +16,9 @@
 
 * { box-sizing: border-box; }
 
+/* O atributo hidden sempre esconde, mesmo em botões e links estilizados. */
+[hidden] { display: none !important; }
+
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;

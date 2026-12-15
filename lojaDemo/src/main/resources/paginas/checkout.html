@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Finalizar pagamento - Loja Demo</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <style>
+        .qrcode { width: 260px; max-width: 100%; border: 1px solid var(--borda); border-radius: 8px; }
+        .sucesso { font-size: 56px; }
+    </style>
+</head>
+<body>
+<header class="topo loja">
+    <div class="conteudo"><strong>Loja Demo</strong><span>Finalizar pagamento</span><a href="/">Voltar à vitrine</a></div>
+</header>
+
+<main class="conteudo estreito">
+    <div id="aviso" class="aviso oculto"></div>
+
+    <section class="cartao" id="resumo" hidden>
+        <h2>Pedido <span id="numero"></span></h2>
+        <p><span id="produto"></span> · <strong id="valor"></strong></p>
+        <p>Status: <span id="status"></span></p>
+    </section>
+
+    <section class="cartao centro" id="pagamento" hidden>
+        <h3>Pague com Pix</h3>
+        <p class="suave">Leia o QR Code com o app do banco ou abra a página de pagamento.</p>
+        <img id="qrcode" class="qrcode" alt="QR Code Pix">
+        <p>Expira em: <strong id="contagem">--:--</strong></p>
+        <label for="copiaecola">Pix copia e cola</label>
+        <textarea id="copiaecola" rows="3" readonly class="mono"></textarea>
+        <div class="acoes" style="justify-content: center">
+            <button id="copiar" class="neutro">Copiar</button>
+            <a id="abrir" class="botao primario" target="_blank" rel="noopener">Abrir página de pagamento</a>
+        </div>
+        <p class="suave">Aguardando a confirmação do pagamento…</p>
+    </section>
+
+    <section class="cartao centro" id="final" hidden>
+        <div class="sucesso" id="finalIcone"></div>
+        <h2 id="finalTitulo"></h2>
+        <p id="finalTexto"></p>
+        <div class="acoes" style="justify-content: center">
+            <button id="tentarNovamente" class="primario" hidden>Tentar novamente</button>
+            <a class="botao neutro" href="/">Voltar à vitrine</a>
+        </div>
+    </section>
+</main>
+
+<script>window.PRODUTOS = __PRODUTOS__;</script>
+<script src="/js/app.js"></script>
+<script src="/js/checkout.js"></script>
+</body>
+</html>

@@ -29,6 +29,7 @@ async function carregarCobranca() {
     document.getElementById('descricao').textContent = cobranca.descricao || '';
     document.getElementById('txid').textContent = cobranca.txid;
     document.getElementById('status').innerHTML = badge(cobranca.status);
+    atualizarContagem();
 
     const final = FINAIS[cobranca.status];
     if (final) {

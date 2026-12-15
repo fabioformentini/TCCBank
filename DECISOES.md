@@ -45,3 +45,12 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 - **Mesma rotina nos dois caminhos:** o scheduler (a cada 10 s) e a consulta `GET /cobrancas/{txid}` usam o mesmo método `ExpiracaoService.expirar`.
 - **Corpo de `POST /rejeitar`:** `{txid}` obrigatório; `contaId` e `chaveDestino` opcionais. O Pagamento REJEITADA é gravado depois que o BancoCentral aceita a rejeição.
 - **Pagamento de cobrança vencida ainda não expirada:** a validação do txid pelo BancoCentral consulta o recebedor, que expira a cobrança nessa consulta; o BancoCentral recebe EXPIRADA, marca a transação REJEITADA e responde 409, e o pagador grava o Pagamento como REJEITADA sem debitar a conta.
+
+## Fase 5: loja de demonstração
+
+- **Catálogo sem endpoint:** os 3 produtos fixos são injetados como JSON nas páginas `/` e `/checkout/{id}` (marcador `__PRODUTOS__`), evitando criar uma rota `/api/produtos` que não está na especificação. "Tentar novamente" encontra o produto pelo nome do pedido nesse catálogo.
+- **Dados da cobrança no checkout:** `GET /api/pedidos/{id}` sempre consulta a cobrança no recebedor (já necessário para sincronizar o status) e devolve `payload` e `expiracao` junto com o pedido; `payLink` e `qrCodeUrl` são montados com `RECEBEDOR_PUBLIC_URL` (endereço visto pelo navegador). A listagem do admin não traz esses campos.
+- **Falha ao criar a cobrança:** o pedido recém-criado é apagado e a loja responde 502 com a mensagem do recebedor.
+- **Falha do recebedor na sincronização:** a consulta de pedidos responde 502 (o erro aparece no aviso da tela), em vez de esconder a falha.
+- **Descrição enviada ao recebedor:** `Pedido {id} - {produto}`.
+- **CSS:** regra `[hidden] { display: none !important; }` no `app.css`, porque `button`/`.botao` com `display: inline-block` anulavam o atributo `hidden`.

@@ -117,6 +117,10 @@ services:
     build: ./lojaDemo
     environment:
       DB_URL: jdbc:h2:file:/data/loja
+      RECEBEDOR_BASEURL: http://recebedor-psp:8080
+      RECEBEDOR_PUBLIC_URL: http://localhost:8080
+      LOJA_CHAVE_PIX: loja@tccbank.dev
+      LOJA_EXPIRACAO_S: "120"
       TZ: America/Sao_Paulo
     ports:
       - "3000:3000"

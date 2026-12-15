@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin da loja - Loja Demo</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topo loja">
+    <div class="conteudo"><strong>Loja Demo</strong><span>Administração</span><a href="/">Vitrine</a></div>
+</header>
+
+<main class="conteudo">
+    <div id="aviso" class="aviso oculto"></div>
+
+    <div class="contadores">
+        <div class="contador"><b id="cAguardando">0</b>Aguardando</div>
+        <div class="contador"><b id="cPagos">0</b>Pagos</div>
+        <div class="contador"><b id="cRecusados">0</b>Recusados</div>
+        <div class="contador"><b id="cExpirados">0</b>Expirados</div>
+    </div>
+
+    <div class="cartao">
+        <div class="campos">
+            <div>
+                <label for="filtro">Filtrar por status</label>
+                <select id="filtro">
+                    <option value="">Todos</option>
+                    <option value="AGUARDANDO_PAGAMENTO">Aguardando pagamento</option>
+                    <option value="PAGO">Pago</option>
+                    <option value="RECUSADO">Recusado</option>
+                    <option value="EXPIRADO">Expirado</option>
+                </select>
+            </div>
+        </div>
+        <p class="suave">Atualização automática a cada 5 s.</p>
+        <div class="tabela-rolagem">
+            <table>
+                <thead>
+                <tr><th>Id</th><th>Produto</th><th>Valor</th><th>Status</th><th>txid</th><th>Criado</th><th>Atualizado</th></tr>
+                </thead>
+                <tbody id="pedidos"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script src="/js/app.js"></script>
+<script>
+    const aviso = document.getElementById('aviso');
+    let pedidos = [];
+
+    function desenhar() {
+        const filtro = document.getElementById('filtro').value;
+        const contar = s => pedidos.filter(p => p.status === s).length;
+        document.getElementById('cAguardando').textContent = contar('AGUARDANDO_PAGAMENTO');
+        document.getElementById('cPagos').textContent = contar('PAGO');
+        document.getElementById('cRecusados').textContent = contar('RECUSADO');
+        document.getElementById('cExpirados').textContent = contar('EXPIRADO');
+        const linhas = pedidos.filter(p => !filtro || p.status === filtro).map(p =>
+            '<tr><td><a href="/checkout/' + p.id + '">' + p.id + '</a></td>'
+            + '<td>' + esc(p.produto) + '</td><td>' + moeda(p.valor) + '</td><td>' + badge(p.status) + '</td>'
+            + '<td class="mono">' + esc(p.txid) + '</td><td>' + dataHora(p.criadoEm) + '</td><td>' + dataHora(p.atualizadoEm) + '</td></tr>');
+        document.getElementById('pedidos').innerHTML = linhas.join('') || '<tr><td colspan="7" class="suave">Nenhum pedido.</td></tr>';
+    }
+
+    async function carregar() {
+        try {
+            pedidos = await api('/api/pedidos');
+            esconderAviso(aviso);
+            desenhar();
+        } catch (e) {
+            mostrarAviso(aviso, 'erro', e.message);
+        }
+    }
+
+    document.getElementById('filtro').addEventListener('change', desenhar);
+    carregar();
+    setInterval(carregar, 5000);
+</script>
+</body>
+</html>
