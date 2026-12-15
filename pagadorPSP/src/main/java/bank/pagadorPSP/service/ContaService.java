@@ -6,12 +6,14 @@ import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import bank.pagadorPSP.dto.ContaRequest;
 import bank.pagadorPSP.model.Conta;
 import bank.pagadorPSP.repository.ChavePixRepository;
 import bank.pagadorPSP.repository.ContaRepository;
+import bank.pagadorPSP.repository.PagamentoRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -20,6 +22,7 @@ public class ContaService {
 
     private final ContaRepository contaRepository;
     private final ChavePixRepository chavePixRepository;
+    private final PagamentoRepository pagamentoRepository;
     private final ClienteService clienteService;
     private final AuditoriaService auditoriaService;
 
@@ -59,8 +62,19 @@ public class ContaService {
         if (chavePixRepository.existsByContaId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta possui chaves Pix. Exclua as chaves antes.");
         }
+        if (pagamentoRepository.existsByContaId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta possui pagamentos e não pode ser excluída.");
+        }
         contaRepository.delete(conta);
         auditoriaService.registrar("CONTA_EXCLUIDA", "Conta " + conta.getAgencia() + "/" + conta.getNumero() + " excluída", conta.getId());
+    }
+
+    /** Débito do valor pago, depois da liquidação no BancoCentral. */
+    @Transactional
+    public void debitar(UUID contaId, Double valor) {
+        Conta conta = buscar(contaId);
+        conta.setSaldo(conta.getSaldo() - valor);
+        contaRepository.save(conta);
     }
 
     private void preencher(Conta conta, ContaRequest dados) {

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pagamento Pix - TCCBank</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topo recebedor">
+    <div class="conteudo"><strong>TCCBank</strong><span>Pagamento Pix</span></div>
+</header>
+
+<main class="conteudo estreito">
+    <div id="aviso" class="aviso oculto"></div>
+
+    <section class="cartao" id="dados" hidden>
+        <p class="suave">Você está pagando para</p>
+        <h2 id="nomeRecebedor"></h2>
+        <p class="valor-grande" id="valor"></p>
+        <p id="descricao"></p>
+        <p>Status: <span id="status"></span></p>
+        <p>Expira em: <strong id="contagem">--:--</strong></p>
+        <p class="suave">txid: <span class="mono" id="txid"></span></p>
+    </section>
+
+    <section class="cartao" id="pagamento" hidden>
+        <label for="conta">Conta pagadora</label>
+        <select id="conta"></select>
+        <div class="acoes">
+            <button id="pagar" class="primario">Pagar</button>
+            <button id="recusar" class="perigo">Recusar</button>
+        </div>
+    </section>
+</main>
+
+<script>window.PAGADOR_PUBLIC_URL = "__PAGADOR_PUBLIC_URL__";</script>
+<script src="/js/app.js"></script>
+<script src="/js/pay.js"></script>
+</body>
+</html>

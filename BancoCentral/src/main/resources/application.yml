@@ -16,3 +16,5 @@ spring:
 
 tccbank:
   seed-demo: ${SEED_DEMO:true}
+  recebedor-baseurl: ${RECEBEDOR_BASEURL:http://recebedor-psp:8080}
+  webhook-delay-ms: ${WEBHOOK_DELAY_MS:1500}

@@ -12,6 +12,7 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import bank.recebedorPSP.dto.ChaveDICTRequest;
+import bank.recebedorPSP.dto.TransacaoBCRequest;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -49,6 +50,18 @@ public class BancoCentralClient {
         log.info("[SPI] {} -> BancoCentral DELETE /dict/chaves/{} ", ORIGEM, valor);
         try {
             restClient.delete().uri("/dict/chaves/{valor}", valor).retrieve().toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            throw repassarErro(e);
+        } catch (RestClientException e) {
+            throw falhaDeComunicacao(e);
+        }
+    }
+
+    /** "Criar Transação" (Figura 3): o BancoCentral resolve a chave no DICT e abre a transação. */
+    public void criarTransacao(TransacaoBCRequest transacao) {
+        log.info("[SPI] {} -> BancoCentral POST /transacoes txid={}", ORIGEM, transacao.txid());
+        try {
+            restClient.post().uri("/transacoes").body(transacao).retrieve().toBodilessEntity();
         } catch (RestClientResponseException e) {
             throw repassarErro(e);
         } catch (RestClientException e) {

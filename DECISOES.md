@@ -24,3 +24,17 @@ Registro das escolhas feitas onde a especificação deixava margem. Em todos os 
 - **Saldo inicial da Conta Reservas:** 1.000.000,00 para os dois participantes do seed (a especificação não define o valor).
 - **Seed dos PSPs:** antes de registrar chaves, espera até 10 × 3 s o BancoCentral responder `GET /participantes` contendo o próprio ISPB (e não só estar no ar), para não haver corrida com o seed dos participantes. Registros fictícios: Loja Demo CNPJ `12345678000190`, conta `0001/10001`; Maria CPF `12345678909`, conta `0001/20001`; João CPF `98765432100`, conta `0001/20002`.
 - **Mensagens SPI do tipo DICT:** cada registro ou remoção de chave grava uma MensagemSPI (tipo DICT), com statusEnvio PROCESSADA ou REJEITADA conforme a resposta do BancoCentral.
+
+## Fase 3: cobrança, pagamento, liquidação e webhook
+
+- **txid:** UUID aleatório sem hífens (32 caracteres hexadecimais, portanto alfanuméricos e únicos).
+- **Página de pagamento:** HTML em `src/main/resources/paginas/pay.html`, servido por `GET /pay/{txid}` com o marcador `__PAGADOR_PUBLIC_URL__` substituído pelo valor da variável. Não se usou motor de templates (fora da stack). CSS e JS ficam em `static/`.
+- **Fuso horário:** os serviços rodam com `TZ=America/Sao_Paulo` no Compose. As datas são `LocalDateTime` (sem fuso) e a contagem regressiva no navegador interpreta `expiracao` como hora local; com o mesmo fuso no servidor e no navegador, a contagem fica correta na apresentação.
+- **chaveDestino do Pagamento:** a resposta de `GET /transacoes/{txid}` do BancoCentral não traz a chave (a TransacaoLiquidacao da Figura 6 não tem esse atributo). A página de pagamento envia `chaveDestino` como campo opcional em `POST /pagar` e `POST /rejeitar`, lido da cobrança (como o app do banco faria ao ler o QR Code). A descrição do Pagamento é montada com o nome e o ISPB do recebedor fornecidos pelo BancoCentral, pois o pagador não conhece a descrição comercial.
+- **Resposta de `GET /transacoes` no BancoCentral:** além de `{txid, valor, status, recebedorISPB, recebedorNome}`, inclui `pagadorISPB`, `dataCriacao` e `dataLiquidacao` (usados pela aba Liquidações). Os ISPBs são devolvidos como código, não como objeto.
+- **Falha ao criar a transação no BancoCentral:** a cobrança é apagada e a resposta é sempre 502, com a mensagem do BancoCentral, conforme a seção 6.1.
+- **Concorrência:** o webhook no recebedor e a liquidação/rejeição no BancoCentral leem a linha com bloqueio (`PESSIMISTIC_WRITE`), e os saldos das Contas Reservas são ajustados com um `UPDATE` atômico. Assim, webhooks repetidos ou cliques duplos não creditam nem liquidam duas vezes.
+- **Ordem na liquidação:** o BancoCentral consulta o recebedor (`GET /cobrancas/{txid}`) antes de bloquear a transação, para que uma expiração disparada por essa consulta (Fase 4) possa atualizar a mesma transação sem travamento.
+- **Mensagem da criação da transação no BancoCentral:** registrada com o tipo COBRANCA.
+- **Ordem da listagem de pagamentos:** a entidade Pagamento (Figura 5) não tem data; a listagem inverte a ordem de inserção para mostrar os mais recentes primeiro.
+- **Retentativa do webhook (P1):** implementada já nesta fase, por ser pequena: até 3 tentativas com 2 s de intervalo; cada resultado gera MensagemSPI WEBHOOK (PROCESSADA ou REJEITADA) e auditoria.

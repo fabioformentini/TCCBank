@@ -12,6 +12,8 @@ import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import bank.pagadorPSP.dto.ChaveDICTRequest;
+import bank.pagadorPSP.dto.ProcessarPagamentoRequest;
+import bank.pagadorPSP.dto.TransacaoBCResponse;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -49,6 +51,30 @@ public class BancoCentralClient {
         log.info("[SPI] {} -> BancoCentral DELETE /dict/chaves/{} ", ORIGEM, valor);
         try {
             restClient.delete().uri("/dict/chaves/{valor}", valor).retrieve().toBodilessEntity();
+        } catch (RestClientResponseException e) {
+            throw repassarErro(e);
+        } catch (RestClientException e) {
+            throw falhaDeComunicacao(e);
+        }
+    }
+
+    /** "Solicitar Dados da Transação" (Figura 3). */
+    public TransacaoBCResponse consultarTransacao(String txid) {
+        log.info("[SPI] {} -> BancoCentral GET /transacoes/{} txid={}", ORIGEM, txid, txid);
+        try {
+            return restClient.get().uri("/transacoes/{txid}", txid).retrieve().body(TransacaoBCResponse.class);
+        } catch (RestClientResponseException e) {
+            throw repassarErro(e);
+        } catch (RestClientException e) {
+            throw falhaDeComunicacao(e);
+        }
+    }
+
+    /** "Confirmar Pagamento" (Figura 3): chamada síncrona; o BancoCentral liquida e responde. */
+    public void processarPagamento(ProcessarPagamentoRequest pedido) {
+        log.info("[SPI] {} -> BancoCentral POST /processar-pagamento txid={}", ORIGEM, pedido.txid());
+        try {
+            restClient.post().uri("/processar-pagamento").body(pedido).retrieve().toBodilessEntity();
         } catch (RestClientResponseException e) {
             throw repassarErro(e);
         } catch (RestClientException e) {

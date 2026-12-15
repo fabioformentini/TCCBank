@@ -12,6 +12,7 @@ import bank.recebedorPSP.dto.ContaRequest;
 import bank.recebedorPSP.model.Conta;
 import bank.recebedorPSP.repository.ChavePixRepository;
 import bank.recebedorPSP.repository.ContaRepository;
+import bank.recebedorPSP.repository.TransacaoPixRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -20,6 +21,7 @@ public class ContaService {
 
     private final ContaRepository contaRepository;
     private final ChavePixRepository chavePixRepository;
+    private final TransacaoPixRepository transacaoPixRepository;
     private final ClienteService clienteService;
     private final AuditoriaService auditoriaService;
 
@@ -58,6 +60,9 @@ public class ContaService {
         Conta conta = buscar(id);
         if (chavePixRepository.existsByContaId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta possui chaves Pix. Exclua as chaves antes.");
+        }
+        if (transacaoPixRepository.existsByContaRecebedoraId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A conta possui transações recebidas e não pode ser excluída.");
         }
         contaRepository.delete(conta);
         auditoriaService.registrar("CONTA_EXCLUIDA", "Conta " + conta.getAgencia() + "/" + conta.getNumero() + " excluída", conta.getId());

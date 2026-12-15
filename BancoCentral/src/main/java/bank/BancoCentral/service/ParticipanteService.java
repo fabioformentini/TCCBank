@@ -12,6 +12,7 @@ import bank.BancoCentral.dto.ParticipanteRequest;
 import bank.BancoCentral.model.ParticipanteSPI;
 import bank.BancoCentral.repository.ChaveDICTRepository;
 import bank.BancoCentral.repository.ParticipanteSPIRepository;
+import bank.BancoCentral.repository.TransacaoLiquidacaoRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -20,6 +21,7 @@ public class ParticipanteService {
 
     private final ParticipanteSPIRepository participanteSPIRepository;
     private final ChaveDICTRepository chaveDICTRepository;
+    private final TransacaoLiquidacaoRepository transacaoLiquidacaoRepository;
     private final AuditoriaService auditoriaService;
 
     public List<ParticipanteSPI> listar() {
@@ -65,6 +67,9 @@ public class ParticipanteService {
         ParticipanteSPI participante = buscar(id);
         if (chaveDICTRepository.existsByIspb(participante.getCodigoISPB())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O participante possui chaves no DICT. Remova as chaves antes.");
+        }
+        if (transacaoLiquidacaoRepository.existsByPagadorISPBIdOrRecebedorISPBId(id, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O participante possui transações e não pode ser excluído.");
         }
         participanteSPIRepository.delete(participante);
         auditoriaService.registrar("PARTICIPANTE_EXCLUIDO",

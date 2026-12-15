@@ -55,6 +55,10 @@ services:
       CENTRAL_BASEURL: http://banco-central:8095
       PSP_ISPB: "11111111"
       SEED_DEMO: "true"
+      PUBLIC_BASE_URL: http://localhost:8080
+      PAGADOR_PUBLIC_URL: http://localhost:8090
+      COBRANCA_EXPIRACAO_PADRAO_S: "300"
+      TZ: America/Sao_Paulo
       CORS_ORIGINS: http://localhost:8080,http://localhost:3000
     ports:
       - "8080:8080"
@@ -75,6 +79,7 @@ services:
       CENTRAL_BASEURL: http://banco-central:8095
       PSP_ISPB: "22222222"
       SEED_DEMO: "true"
+      TZ: America/Sao_Paulo
       CORS_ORIGINS: http://localhost:8080,http://localhost:3000
     ports:
       - "8090:8090"
@@ -93,6 +98,9 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres-central:5432/central_db
       SEED_DEMO: "true"
+      RECEBEDOR_BASEURL: http://recebedor-psp:8080
+      WEBHOOK_DELAY_MS: "1500"
+      TZ: America/Sao_Paulo
     ports:
       - "8095:8095"
     depends_on:
@@ -109,6 +117,7 @@ services:
     build: ./lojaDemo
     environment:
       DB_URL: jdbc:h2:file:/data/loja
+      TZ: America/Sao_Paulo
     ports:
       - "3000:3000"
     volumes:

@@ -18,3 +18,6 @@ tccbank:
   central-baseurl: ${CENTRAL_BASEURL:http://banco-central:8095}
   psp-ispb: ${PSP_ISPB:11111111}
   seed-demo: ${SEED_DEMO:true}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  pagador-public-url: ${PAGADOR_PUBLIC_URL:http://localhost:8090}
+  cobranca-expiracao-padrao-s: ${COBRANCA_EXPIRACAO_PADRAO_S:300}

@@ -19,6 +19,7 @@ import bank.recebedorPSP.model.Conta;
 import bank.recebedorPSP.model.MensagemTipo;
 import bank.recebedorPSP.model.StatusSPI;
 import bank.recebedorPSP.repository.ChavePixRepository;
+import bank.recebedorPSP.repository.CobrancaPixRepository;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -30,16 +31,18 @@ import lombok.extern.slf4j.Slf4j;
 public class ChavePixService {
 
     private final ChavePixRepository chavePixRepository;
+    private final CobrancaPixRepository cobrancaPixRepository;
     private final ContaService contaService;
     private final BancoCentralClient bancoCentralClient;
     private final MensagemService mensagemService;
     private final AuditoriaService auditoriaService;
     private final String pspIspb;
 
-    public ChavePixService(ChavePixRepository chavePixRepository, ContaService contaService,
+    public ChavePixService(ChavePixRepository chavePixRepository, CobrancaPixRepository cobrancaPixRepository, ContaService contaService,
             BancoCentralClient bancoCentralClient, MensagemService mensagemService,
             AuditoriaService auditoriaService, @Value("${tccbank.psp-ispb}") String pspIspb) {
         this.chavePixRepository = chavePixRepository;
+        this.cobrancaPixRepository = cobrancaPixRepository;
         this.contaService = contaService;
         this.bancoCentralClient = bancoCentralClient;
         this.mensagemService = mensagemService;
@@ -110,6 +113,10 @@ public class ChavePixService {
 
     public void excluir(UUID id) {
         ChavePix chave = buscar(id);
+        if (cobrancaPixRepository.existsByChavePixId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "A chave possui cobranças emitidas. Desative-a em vez de excluir.");
+        }
         Map<String, String> remocaoDict = Map.of("operacao", "REMOCAO", "valor", chave.getValor());
         try {
             bancoCentralClient.removerChave(chave.getValor());
